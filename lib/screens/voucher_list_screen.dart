@@ -113,6 +113,7 @@ class VoucherListScreen extends StatelessWidget {
               if (v.dataLimit.isNotEmpty) v.dataLimit,
               if (v.price > 0) formatMoney(v.price, session.currency),
             ].join(' · ')),
+            trailing: const Icon(Icons.copy_outlined, size: 20),
             onTap: () {
               Clipboard.setData(ClipboardData(text: v.name));
               showMessage(context, 'Code copié');
