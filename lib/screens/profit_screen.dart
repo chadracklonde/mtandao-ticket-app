@@ -6,6 +6,7 @@ import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 class _ProfitData {
   _ProfitData(this.sales, this.costs);
@@ -153,7 +154,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
                       Text(
                         formatMoney(r.net, currency),
                         style: t.headlineMedium?.copyWith(
-                          color: positive ? Colors.green.shade700 : Colors.red.shade700,
+                          color: toneForeground(context, positive ? Tone.success : Tone.danger),
                         ),
                       ),
                       if (r.margin != null)

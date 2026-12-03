@@ -6,6 +6,7 @@ import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/extend_dialog.dart';
 import '../widgets/ticket_bandwidth_button.dart';
+import '../widgets/ui.dart';
 
 enum UserFilter { all, fresh, used, exhausted, disabled }
 
@@ -135,8 +136,16 @@ class _UsersScreenState extends State<UsersScreen> {
   static String _summary(HotspotUser u) => [u.profile, if (u.limitUptime != null) 'reste ${formatDuration(u.timeLeft!)}', if (u.limitBytes > 0) 'reste ${dataLimitLabel(u.bytesLeft!)}'].join(' · ');
 
   static Widget _statusChip(BuildContext context, HotspotUser u) {
-    final (text, color) = u.disabled ? ('Désactivé', Colors.grey) : u.isExhausted ? ('Épuisé', const Color(0xFFC63D2F)) : u.isNew ? ('Neuf', const Color(0xFF0F5FD0)) : u.isUsed ? ('Utilisé', const Color(0xFF17784E)) : ('—', Colors.grey);
-    return Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600));
+    final (text, tone, icon) = u.disabled
+        ? ('Désactivé', Tone.neutral, Icons.block)
+        : u.isExhausted
+            ? ('Épuisé', Tone.danger, Icons.hourglass_empty)
+            : u.isNew
+                ? ('Neuf', Tone.info, Icons.fiber_new_outlined)
+                : u.isUsed
+                    ? ('Utilisé', Tone.success, Icons.check_circle_outline)
+                    : ('—', Tone.neutral, Icons.remove);
+    return StatusPill(label: text, tone: tone, icon: icon);
   }
 }
 

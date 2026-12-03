@@ -8,6 +8,7 @@ import '../services/sales_report.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/sales_chart.dart';
+import '../widgets/ui.dart';
 
 /// Rapport de ventes : jour, mois ou période choisie.
 class SalesScreen extends StatelessWidget {
@@ -236,7 +237,7 @@ class _SalesReportViewState extends State<SalesReportView> {
             '(${formatMoney(prev.total, currency)})';
     final color = pct == null
         ? null
-        : (pct >= 0 ? const Color(0xFF17784E) : const Color(0xFFC63D2F));
+        : toneForeground(context, pct >= 0 ? Tone.success : Tone.danger);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Text(text,

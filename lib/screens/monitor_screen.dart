@@ -6,6 +6,8 @@ import '../models.dart';
 import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
+import '../widgets/ui.dart';
+import '../theme.dart';
 
 /// Surveillance du routeur : processeur, mémoire, trafic en direct.
 class MonitorScreen extends StatefulWidget {
@@ -138,7 +140,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
             painter: _TrafficPainter(
               _samples,
               rxColor: Theme.of(context).colorScheme.primary,
-              txColor: const Color(0xFFF5B301),
+              txColor: context.appColors.warning,
               gridColor: Theme.of(context).dividerColor,
             ),
             size: Size.infinite,
@@ -152,7 +154,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
             const SizedBox(width: 4),
             const Text('Reçu (↓)'),
             const SizedBox(width: 16),
-            const Icon(Icons.circle, size: 10, color: Color(0xFFF5B301)),
+            Icon(Icons.circle, size: 10, color: context.appColors.warning),
             const SizedBox(width: 4),
             const Text('Envoyé (↑)'),
           ],

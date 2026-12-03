@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../util.dart';
+import 'ui.dart';
 
 /// Charge des données, affiche chargement / erreur, et permet de tirer pour
 /// actualiser. Le [builder] doit renvoyer un widget défilable (ListView).
@@ -92,8 +93,8 @@ class EmptyList extends StatelessWidget {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        const SizedBox(height: 120),
-        Center(child: Text(text, textAlign: TextAlign.center)),
+        const SizedBox(height: 80),
+        EmptyState(message: text),
       ],
     );
   }

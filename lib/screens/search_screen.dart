@@ -11,6 +11,7 @@ import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
 import '../widgets/extend_dialog.dart';
 import '../widgets/ticket_bandwidth_button.dart';
+import '../widgets/ui.dart';
 
 class _SearchData {
   _SearchData(this.users, this.sales, this.active, this.leases);
@@ -69,7 +70,7 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: SelectableText(h.name, style: t.titleLarge?.copyWith(fontFamily: 'monospace', letterSpacing: 1))),
-            if (h.sessions.isNotEmpty) Chip(avatar: Icon(Icons.wifi, size: 16, color: Colors.green.shade700), label: const Text('Connecté'), visualDensity: VisualDensity.compact),
+            if (h.sessions.isNotEmpty) Chip(avatar: Icon(Icons.wifi, size: 16, color: toneForeground(context, Tone.success)), label: const Text('Connecté'), visualDensity: VisualDensity.compact),
           ]),
           Text(status, style: t.bodyMedium), const SizedBox(height: 6),
           if (u != null) Text([u.profile, if (u.limitUptime != null) 'reste ${formatDuration(u.timeLeft!)}', if (u.limitBytes > 0) 'reste ${dataLimitLabel(u.bytesLeft!)}', if (u.bytesTotal > 0) '${formatBytes(u.bytesTotal)} consommés'].join(' · '), style: t.bodySmall),

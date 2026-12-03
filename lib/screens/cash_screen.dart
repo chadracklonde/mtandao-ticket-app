@@ -7,6 +7,7 @@ import '../services/sales_report.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 class _CashData {
   _CashData(this.sales, this.users, this.profiles, this.closings);
@@ -137,7 +138,7 @@ class _CashScreenState extends State<CashScreen> {
                                   ? 'Il manque ${formatMoney(-diff, currency)}.'
                                   : 'Il y a ${formatMoney(diff, currency)} de trop.',
                           style: t.titleSmall?.copyWith(
-                            color: diff == 0 ? Colors.green.shade700 : Colors.red.shade700,
+                            color: toneForeground(context, diff == 0 ? Tone.success : Tone.danger),
                           ),
                         ),
                       ],
@@ -197,9 +198,9 @@ class _CashScreenState extends State<CashScreen> {
                         : (c.difference > 0 ? '+' : '') + formatMoney(c.difference, currency),
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: c.difference == 0
-                          ? Colors.green.shade700
-                          : (c.difference < 0 ? Colors.red.shade700 : Colors.orange.shade800),
+                      color: toneForeground(
+                          context,
+                          c.difference == 0 ? Tone.success : (c.difference < 0 ? Tone.danger : Tone.warning)),
                     ),
                   ),
                   onTap: () => setState(() => _day = DateTime.parse(c.day)),

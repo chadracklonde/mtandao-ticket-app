@@ -8,6 +8,7 @@ import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
 import '../widgets/slow_dialog.dart';
+import '../widgets/ui.dart';
 
 class _AbuseData {
   _AbuseData(this.active, this.blocked, this.slowed);
@@ -113,11 +114,11 @@ class AbuseScreen extends StatelessWidget {
               Text('À surveiller', style: t.titleMedium),
               const SizedBox(height: 8),
               if (alerts.isEmpty)
-                const Card(
+                Card(
                   child: ListTile(
-                    leading: Icon(Icons.check_circle_outline, color: Colors.green),
-                    title: Text('Rien d\'anormal'),
-                    subtitle: Text('Aucun ticket partagé ni gros consommateur parmi les connectés.'),
+                    leading: Icon(Icons.check_circle_outline, color: toneForeground(context, Tone.success)),
+                    title: const Text('Rien d\'anormal'),
+                    subtitle: const Text('Aucun ticket partagé ni gros consommateur parmi les connectés.'),
                   ),
                 ),
               for (final a in alerts)
@@ -129,7 +130,7 @@ class AbuseScreen extends StatelessWidget {
                       children: [
                         Row(children: [
                           Icon(a.kind == AbuseKind.sharedTicket ? Icons.people_alt_outlined : Icons.speed,
-                              color: Colors.orange.shade800),
+                              color: toneForeground(context, Tone.warning)),
                           const SizedBox(width: 8),
                           Expanded(child: Text(a.user, style: t.titleSmall)),
                         ]),
@@ -155,7 +156,7 @@ class AbuseScreen extends StatelessWidget {
                                 if (data.slowed.contains(s.address))
                                   IconButton(
                                     tooltip: 'Rétablir la vitesse',
-                                    icon: Icon(Icons.speed, color: Colors.orange.shade800),
+                                    icon: Icon(Icons.speed, color: toneForeground(context, Tone.warning)),
                                     onPressed: () => _run(context, () => service.unslowDevice(s.address), reload,
                                         'Vitesse rétablie.'),
                                   )

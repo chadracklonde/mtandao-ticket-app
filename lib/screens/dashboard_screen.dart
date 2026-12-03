@@ -13,6 +13,7 @@ import 'profit_screen.dart';
 import 'quick_sale_screen.dart';
 import 'search_screen.dart';
 import 'single_ticket_screen.dart';
+import '../widgets/ui.dart';
 
 class _Dash {
   _Dash({
@@ -165,7 +166,7 @@ class DashboardScreen extends StatelessWidget {
             title: 'À vérifier',
             child: (alerts.isEmpty && missing.isEmpty)
                 ? Row(children: [
-                    Icon(Icons.check_circle_outline, color: Colors.green.shade700),
+                    Icon(Icons.check_circle_outline, color: toneForeground(context, Tone.success)),
                     const SizedBox(width: 8),
                     const Expanded(child: Text('Tout est en ordre.')),
                   ])
@@ -179,7 +180,7 @@ class DashboardScreen extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(children: [
-                              Icon(Icons.warning_amber, color: Colors.orange.shade800),
+                              Icon(Icons.warning_amber, color: toneForeground(context, Tone.warning)),
                               const SizedBox(width: 8),
                               Expanded(child: Text('${alerts.length} comportement(s) suspect(s) en ligne')),
                             ]),
@@ -192,7 +193,7 @@ class DashboardScreen extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(children: [
-                              Icon(Icons.help_outline, color: Colors.orange.shade800),
+                              Icon(Icons.help_outline, color: toneForeground(context, Tone.warning)),
                               const SizedBox(width: 8),
                               Expanded(child: Text('${missing.length} ticket(s) utilisé(s) sans vente')),
                             ]),
@@ -216,8 +217,8 @@ class DashboardScreen extends StatelessWidget {
                                 f.critical ? Icons.error : (f.soon ? Icons.warning_amber : Icons.inventory_2_outlined),
                                 size: 18,
                                 color: f.critical
-                                    ? Colors.red.shade700
-                                    : (f.soon ? Colors.orange.shade800 : null),
+                                    ? toneForeground(context, Tone.danger)
+                                    : (f.soon ? toneForeground(context, Tone.warning) : null),
                               ),
                               const SizedBox(width: 8),
                               Expanded(

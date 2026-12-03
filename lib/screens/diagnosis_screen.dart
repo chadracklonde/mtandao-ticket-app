@@ -9,6 +9,7 @@ import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/desktop.dart';
 import '../widgets/extend_dialog.dart';
+import '../widgets/ui.dart';
 
 /// « Ce ticket ne marche pas » : le client donne son code, l'application dit
 /// pourquoi et propose la réparation (réactiver, prolonger, libérer l'appareil,
@@ -216,7 +217,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                   children: [
                     Row(children: [
                       Icon(d.hasProblem || d.user == null ? Icons.error_outline : Icons.check_circle_outline,
-                          color: d.hasProblem || d.user == null ? Colors.orange.shade800 : Colors.green.shade700),
+                          color: toneForeground(context, d.hasProblem || d.user == null ? Tone.warning : Tone.success)),
                       const SizedBox(width: 8),
                       Expanded(child: Text(d.verdict, style: t.titleMedium)),
                     ]),
@@ -228,7 +229,7 @@ class _DiagnosisScreenState extends State<DiagnosisScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(f.problem ? Icons.warning_amber : Icons.info_outline,
-                                size: 18, color: f.problem ? Colors.orange.shade800 : null),
+                                size: 18, color: f.problem ? toneForeground(context, Tone.warning) : null),
                             const SizedBox(width: 8),
                             Expanded(child: Text(f.text)),
                           ],

@@ -6,39 +6,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/sessions_screen.dart';
 import 'screens/cloud_access_screen.dart';
 import 'services/cloud_config.dart';
+import 'theme.dart';
 import 'widgets/desktop.dart';
 import 'widgets/lock_gate.dart';
-
-// Charte : voir docs/identite-visuelle.md
-const _blueSignal = Color(0xFF0F5FD0);
-const _ink = Color(0xFF0E2A47);
-
-ThemeData _buildTheme(Brightness brightness) {
-  final base = ThemeData(
-    useMaterial3: true,
-    brightness: brightness,
-    colorSchemeSeed: _blueSignal,
-    fontFamily: 'Inter',
-  );
-  TextStyle? sora(TextStyle? s, FontWeight w) => s?.copyWith(fontFamily: 'Sora', fontWeight: w);
-  final t = base.textTheme;
-  final light = brightness == Brightness.light;
-  return base.copyWith(
-    scaffoldBackgroundColor: light ? const Color(0xFFF4F7FB) : null,
-    textTheme: t.copyWith(
-      headlineSmall: sora(t.headlineSmall, FontWeight.w800),
-      titleLarge: sora(t.titleLarge, FontWeight.w800),
-      titleMedium: sora(t.titleMedium, FontWeight.w600),
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: light ? _ink : null,
-      foregroundColor: light ? Colors.white : null,
-      titleTextStyle: sora(t.titleLarge, FontWeight.w800)?.copyWith(
-        color: light ? Colors.white : null,
-      ),
-    ),
-  );
-}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -73,8 +43,8 @@ class MtandaoApp extends StatelessWidget {
       locale: const Locale('fr'),
       supportedLocales: const [Locale('fr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
       // Téléphone : le contenu garde une largeur de téléphone large, centrée.
       // Ordinateur (Windows, macOS) : toute la fenêtre est utilisée, la mise en
       // page s'adapte (barre latérale, colonnes).

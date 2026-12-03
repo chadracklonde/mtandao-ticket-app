@@ -8,6 +8,7 @@ import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/desktop.dart';
 import '../widgets/slow_dialog.dart';
+import '../widgets/ui.dart';
 
 /// « Qui consomme le plus » : débit de chaque client connecté, mis à jour en
 /// direct, avec de quoi ralentir, déconnecter ou bloquer celui qui sature la ligne.
@@ -150,14 +151,17 @@ class _UsageScreenState extends State<UsageScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('Routeur injoignable : $_error', style: t.bodySmall?.copyWith(color: Colors.orange.shade800)),
+              child: InfoBanner(text: 'Routeur injoignable : $_error', tone: Tone.warning),
             ),
           const SizedBox(height: 8),
           Text('Du plus gourmand au moins gourmand · mise à jour toutes les ${widget.interval.inSeconds} s',
               style: t.bodySmall),
           const SizedBox(height: 8),
           if (_rates.isEmpty)
-            const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Aucun client connecté.'))),
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: EmptyState(message: 'Aucun client connecté.', icon: Icons.wifi_off_outlined),
+            ),
           for (final r in _rates) _row(context, r, top),
         ],
       ),

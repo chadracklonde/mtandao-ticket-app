@@ -7,6 +7,7 @@ import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
 import 'voucher_list_screen.dart';
+import '../widgets/ui.dart';
 
 /// Génération d'un lot de tickets.
 class GenerateScreen extends StatelessWidget {
@@ -71,25 +72,10 @@ class _StockBannerState extends State<_StockBanner> {
   @override
   Widget build(BuildContext context) {
     if (_low.isEmpty) return const SizedBox.shrink();
-    return Card(
-      color: const Color(0xFFFFF4D1),
+    return InfoBanner(
+      tone: Tone.warning,
       margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.warning_amber_rounded, color: Color(0xFF8A5A00)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Stock bas : ${_low.map((l) => '${l.profile} (${l.left} restant${l.left > 1 ? 's' : ''})').join(', ')}',
-                style: const TextStyle(color: Color(0xFF4D3300)),
-              ),
-            ),
-          ],
-        ),
-      ),
+      text: 'Stock bas : ${_low.map((l) => '${l.profile} (${l.left} restant${l.left > 1 ? 's' : ''})').join(', ')}',
     );
   }
 }
