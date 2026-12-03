@@ -5,6 +5,7 @@ import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 /// Appareils du hotspot : hôtes, liaisons IP (sans authentification, bloqués)
 /// et cookies de reconnexion automatique.
@@ -208,7 +209,7 @@ class _BindingsTab extends StatelessWidget {
               ),
             ),
             if (items.isEmpty)
-              const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Aucune liaison IP.'))),
+              const Padding(padding: EdgeInsets.all(24), child: EmptyState(message: 'Aucune liaison IP.', icon: Icons.link_off)),
             for (final b in items)
               ListTile(
                 leading: Icon(b.type == 'blocked' ? Icons.block : Icons.link),

@@ -6,6 +6,7 @@ import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/extend_dialog.dart';
 import '../widgets/ticket_bandwidth_button.dart';
+import '../widgets/ui.dart';
 
 enum UserFilter { all, fresh, used, exhausted, disabled }
 
@@ -106,7 +107,7 @@ class _UsersScreenState extends State<UsersScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: TextField(
                   autocorrect: false,
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Rechercher un ticket, un profil, un lot', border: OutlineInputBorder(), isDense: true),
+                  decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Rechercher', hintText: 'Un ticket, un profil, un lot', isDense: true),
                   onChanged: (v) => setState(() => _query = v),
                 ),
               ),
@@ -121,11 +122,15 @@ class _UsersScreenState extends State<UsersScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: Text('${shown.length} sur ${users.length} utilisateur(s)', style: Theme.of(context).textTheme.bodySmall),
               ),
-              if (shown.isEmpty) const Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Aucun utilisateur ne correspond.'))),
+              if (shown.isEmpty) const Padding(padding: EdgeInsets.all(32), child: EmptyState(message: 'Aucun utilisateur ne correspond.', icon: Icons.person_search_outlined)),
               for (final u in shown)
-                ListTile(
-                  title: Text(u.name, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold)),
-                  subtitle: Text(_summary(u)), trailing: _statusChip(context, u), onTap: () => _detail(u),
+                Card(
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    title: Text(u.name, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold)),
+                    subtitle: Text(_summary(u)), trailing: _statusChip(context, u), onTap: () => _detail(u),
+                  ),
                 ),
             ],
           );
@@ -135,8 +140,16 @@ class _UsersScreenState extends State<UsersScreen> {
   static String _summary(HotspotUser u) => [u.profile, if (u.limitUptime != null) 'reste ${formatDuration(u.timeLeft!)}', if (u.limitBytes > 0) 'reste ${dataLimitLabel(u.bytesLeft!)}'].join(' · ');
 
   static Widget _statusChip(BuildContext context, HotspotUser u) {
-    final (text, color) = u.disabled ? ('Désactivé', Colors.grey) : u.isExhausted ? ('Épuisé', const Color(0xFFC63D2F)) : u.isNew ? ('Neuf', const Color(0xFF0F5FD0)) : u.isUsed ? ('Utilisé', const Color(0xFF17784E)) : ('—', Colors.grey);
-    return Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600));
+    final (text, tone, icon) = u.disabled
+        ? ('Désactivé', Tone.neutral, Icons.block)
+        : u.isExhausted
+            ? ('Épuisé', Tone.danger, Icons.hourglass_empty)
+            : u.isNew
+                ? ('Neuf', Tone.info, Icons.fiber_new_outlined)
+                : u.isUsed
+                    ? ('Utilisé', Tone.success, Icons.check_circle_outline)
+                    : ('—', Tone.neutral, Icons.remove);
+    return StatusPill(label: text, tone: tone, icon: icon);
   }
 }
 
@@ -163,13 +176,13 @@ class _UserDetail extends StatelessWidget {
           const SizedBox(height: 16),
           Text('Temps', style: t.titleSmall), const SizedBox(height: 4),
           if (u.limitUptime == null) Text('Utilisé ${formatDuration(u.uptime)} · illimité') else ...[
-            LinearProgressIndicator(value: (u.uptime.inSeconds / u.limitUptime!.inSeconds).clamp(0.0, 1.0)),
+            LinearProgressIndicator(semanticsLabel: 'Temps utilisé', value: (u.uptime.inSeconds / u.limitUptime!.inSeconds).clamp(0.0, 1.0)),
             const SizedBox(height: 4),
             Text('Utilisé ${formatDuration(u.uptime)} sur ${formatDuration(u.limitUptime!)} · reste ${formatDuration(u.timeLeft!)}'),
           ],
           const SizedBox(height: 16), Text('Données', style: t.titleSmall), const SizedBox(height: 4),
           if (u.limitBytes <= 0) Text('Utilisées ${formatBytes(u.bytesTotal)} · illimitées') else ...[
-            LinearProgressIndicator(value: (u.bytesTotal / u.limitBytes).clamp(0.0, 1.0)),
+            LinearProgressIndicator(semanticsLabel: 'Données utilisées', value: (u.bytesTotal / u.limitBytes).clamp(0.0, 1.0)),
             const SizedBox(height: 4),
             Text('Utilisées ${formatBytes(u.bytesTotal)} sur ${dataLimitLabel(u.limitBytes)} · reste ${dataLimitLabel(u.bytesLeft!)}'),
           ],
@@ -180,7 +193,12 @@ class _UserDetail extends StatelessWidget {
             FilledButton.tonalIcon(onPressed: onExtend, icon: const Icon(Icons.more_time), label: const Text('Prolonger')),
             OutlinedButton.icon(onPressed: onReset, icon: const Icon(Icons.restart_alt), label: const Text('Remettre à zéro')),
             OutlinedButton.icon(onPressed: onToggle, icon: Icon(u.disabled ? Icons.check_circle_outline : Icons.block), label: Text(u.disabled ? 'Réactiver' : 'Désactiver')),
-            OutlinedButton.icon(onPressed: onDelete, icon: const Icon(Icons.delete_outline), label: const Text('Supprimer')),
+            OutlinedButton.icon(
+              onPressed: onDelete,
+              style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Supprimer'),
+            ),
           ]),
         ]),
       ),

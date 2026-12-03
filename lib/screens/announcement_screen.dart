@@ -6,6 +6,7 @@ import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 /// Annonce du jour : une ligne affichée en haut de la page de connexion du hotspot
 /// (coupure prévue, promotion…), modifiable depuis l'application.
@@ -113,12 +114,9 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
               ),
               const SizedBox(height: 16),
               if (!st.loginFound)
-                const Card(
-                  child: ListTile(
-                    leading: Icon(Icons.error_outline),
-                    title: Text('Page de connexion introuvable'),
-                    subtitle: Text('Le fichier login.html du hotspot n\'existe pas sur ce routeur.'),
-                  ),
+                const InfoBanner(
+                  tone: Tone.danger,
+                  text: 'Page de connexion introuvable. Le fichier login.html du hotspot n\'existe pas sur ce routeur.',
                 )
               else if (!st.installed) ...[
                 Card(
@@ -161,7 +159,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                 ),
               ] else ...[
                 if (live) ...[
-                  Text('En ligne actuellement', style: t.titleSmall),
+                  SectionTitle('En ligne actuellement'),
                   const SizedBox(height: 6),
                   _banner(context, cur.text, cur.kind),
                   if (cur.expires != null)
@@ -208,7 +206,7 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
                     ),
                 ]),
                 const SizedBox(height: 16),
-                Text('Aperçu', style: t.titleSmall),
+                const SectionTitle('Aperçu'),
                 const SizedBox(height: 6),
                 _banner(context, _text.text.trim(), _kind),
                 const SizedBox(height: 16),

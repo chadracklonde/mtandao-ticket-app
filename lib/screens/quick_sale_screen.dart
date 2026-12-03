@@ -9,6 +9,7 @@ import '../util.dart';
 import '../widgets/open_page.dart';
 import 'single_ticket_screen.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 /// Vente rapide : un seul ticket, prêt à envoyer au client (WhatsApp, SMS…).
 class QuickSaleScreen extends StatefulWidget {
@@ -110,12 +111,9 @@ class _QuickSaleScreenState extends State<QuickSaleScreen> {
     } else if (profiles == null) {
       body = const Center(child: CircularProgressIndicator());
     } else if (profiles.isEmpty) {
-      body = const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('Aucun profil payant sur le routeur.\nCréez-en un dans Plus > Profils.',
-              textAlign: TextAlign.center),
-        ),
+      body = const EmptyState(
+        message: 'Aucun profil payant sur le routeur.\nCréez-en un dans Plus > Profils.',
+        icon: Icons.sell_outlined,
       );
     } else {
       final v = _voucher;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../services/mikhmon_service.dart';
+import '../theme.dart';
 import '../widgets/async_body.dart';
 import 'voucher_list_screen.dart';
 
@@ -29,13 +30,16 @@ class _VouchersScreenState extends State<VouchersScreen> {
         if (batches.isEmpty) {
           return const EmptyList('Aucun ticket non utilisé.');
         }
-        return ListView.separated(
+        return ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(Space.md),
           itemCount: batches.length,
-          separatorBuilder: (_, __) => const Divider(height: 1),
           itemBuilder: (context, i) {
             final b = batches[i];
-            return ListTile(
+            return Card(
+              margin: const EdgeInsets.only(bottom: Space.sm),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.inventory_2_outlined)),
               title: Text('Lot du ${b.label}'),
               subtitle: Text('${b.vouchers.length} tickets · profil ${b.profile}'),
@@ -53,6 +57,7 @@ class _VouchersScreenState extends State<VouchersScreen> {
                 );
                 if (deleted == true && mounted) setState(() => _generation++);
               },
+              ),
             );
           },
         );

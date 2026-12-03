@@ -10,6 +10,7 @@ import '../services/file_delivery.dart';
 import '../services/mikhmon_service.dart';
 import '../services/profile_backup.dart';
 import '../util.dart';
+import '../widgets/ui.dart';
 
 /// Sauvegarde et restauration des profils ; sauvegarde du routeur.
 class BackupScreen extends StatefulWidget {
@@ -181,10 +182,12 @@ class _BackupScreenState extends State<BackupScreen> {
         if (_auto != null) ...[
           Text(_autoLabel(_auto!), style: t.bodyMedium),
           if (_auto!.lateAt(DateTime.now()))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('Attention : la dernière sauvegarde est plus ancienne que prévu. Vérifiez l\'heure du routeur.',
-                  style: t.bodySmall?.copyWith(color: Colors.orange.shade800)),
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: InfoBanner(
+                tone: Tone.warning,
+                text: 'La dernière sauvegarde est plus ancienne que prévu. Vérifiez l\'heure du routeur.',
+              ),
             ),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 4, children: [

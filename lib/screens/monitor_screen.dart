@@ -6,6 +6,8 @@ import '../models.dart';
 import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
+import '../widgets/ui.dart';
+import '../theme.dart';
 
 /// Surveillance du routeur : processeur, mémoire, trafic en direct.
 class MonitorScreen extends StatefulWidget {
@@ -110,7 +112,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
           LinearProgressIndicator(value: r.memoryRatio.clamp(0.0, 1.0)),
         ],
         const SizedBox(height: 24),
-        Text('Trafic en direct', style: t.titleMedium),
+        const SectionTitle('Trafic en direct'),
         const SizedBox(height: 8),
         if (_interfaces.isNotEmpty)
           DropdownButtonFormField<String>(
@@ -138,7 +140,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
             painter: _TrafficPainter(
               _samples,
               rxColor: Theme.of(context).colorScheme.primary,
-              txColor: const Color(0xFFF5B301),
+              txColor: context.appColors.warning,
               gridColor: Theme.of(context).dividerColor,
             ),
             size: Size.infinite,
@@ -152,7 +154,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
             const SizedBox(width: 4),
             const Text('Reçu (↓)'),
             const SizedBox(width: 16),
-            const Icon(Icons.circle, size: 10, color: Color(0xFFF5B301)),
+            Icon(Icons.circle, size: 10, color: context.appColors.warning),
             const SizedBox(width: 4),
             const Text('Envoyé (↑)'),
           ],
@@ -255,7 +257,7 @@ class _LogScreenState extends State<LogScreen> {
               ),
             ),
             if (shown.isEmpty)
-              const Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Aucune ligne.'))),
+              const Padding(padding: EdgeInsets.all(32), child: EmptyState(message: 'Aucune ligne.', icon: Icons.list_alt_outlined)),
             for (final e in shown)
               ListTile(
                 dense: true,
@@ -307,6 +309,7 @@ class _LeasesScreenState extends State<LeasesScreen> {
                 autocorrect: false,
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.search),
+                  labelText: 'Rechercher',
                   hintText: 'Adresse, nom ou adresse MAC',
                   border: OutlineInputBorder(),
                   isDense: true,

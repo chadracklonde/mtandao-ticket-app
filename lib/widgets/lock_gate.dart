@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/app_lock.dart';
+import '../theme.dart';
 import '../services/biometric.dart';
 
 /// Recouvre l'application d'un écran de code quand le verrouillage est actif :
@@ -66,7 +67,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (!_ready) return const ColoredBox(color: Color(0xFF0E2A47));
+    if (!_ready) return const ColoredBox(color: ink);
     return Stack(
       children: [
         widget.child,
@@ -174,7 +175,7 @@ class _LockScreenState extends State<LockScreen> {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF0E2A47),
+      color: ink,
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -191,7 +192,10 @@ class _LockScreenState extends State<LockScreen> {
                   const SizedBox(height: 4),
                   const Text('Entrez votre code', style: TextStyle(color: Colors.white70)),
                   const SizedBox(height: 20),
-                  TextField(
+                  Semantics(
+                    label: 'Code de verrouillage',
+                    textField: true,
+                    child: TextField(
                     controller: _pin,
                     autofocus: true,
                     obscureText: true,
@@ -200,12 +204,18 @@ class _LockScreenState extends State<LockScreen> {
                     maxLength: 8,
                     style: const TextStyle(color: Colors.white, fontSize: 24, letterSpacing: 8),
                     decoration: InputDecoration(
+                      filled: false,
                       counterText: '',
                       errorText: _error,
+                      errorStyle: const TextStyle(color: Color(0xFFFFB4AB), fontSize: 14),
                       enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white54)),
-                      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white)),
+                      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Colors.white, width: 2)),
+                      errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFFFB4AB))),
+                      focusedErrorBorder:
+                          const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFFFB4AB), width: 2)),
                     ),
                     onSubmitted: (_) => _submit(),
+                  ),
                   ),
                   const SizedBox(height: 20),
                   FilledButton(onPressed: _submit, child: const Text('Déverrouiller')),

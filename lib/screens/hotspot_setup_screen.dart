@@ -9,6 +9,7 @@ import '../services/session_store.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 class _Prof {
   _Prof(String name, String price, String uptime)
@@ -252,7 +253,7 @@ class _HotspotSetupScreenState extends State<HotspotSetupScreen> {
               if (existing != null) ...[
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.check_circle_outline, color: Colors.green),
+                    leading: Icon(Icons.check_circle_outline, color: toneForeground(context, Tone.success)),
                     title: Text('Un hotspot est déjà actif (${existing['name'] ?? ''})'),
                     subtitle: Text('Interface ${existing['interface'] ?? ''}. L\'assistant sert à '
                         'équiper un routeur qui n\'a pas encore de hotspot.'),
@@ -347,7 +348,7 @@ class _HotspotSetupScreenState extends State<HotspotSetupScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Profils à créer', style: t.titleMedium),
+                const SectionTitle('Profils à créer'),
                 for (final p in _profiles)
                   Row(
                     children: [
@@ -382,7 +383,7 @@ class _HotspotSetupScreenState extends State<HotspotSetupScreen> {
                     ],
                   ),
                 const SizedBox(height: 20),
-                Text('Sécurité', style: t.titleMedium),
+                const SectionTitle('Sécurité'),
                 const SizedBox(height: 4),
                 Text(
                   'Sur la configuration d\'usine, le compte administrateur n\'a pas de mot de passe et '

@@ -4,6 +4,7 @@ import '../models.dart';
 import '../services/mikhmon_service.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
+import '../widgets/ui.dart';
 import '../widgets/desktop.dart';
 
 class _NetData {
@@ -84,7 +85,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              Text('Bande passante partagée', style: t.titleMedium),
+              const SectionTitle('Bande passante partagée'),
               const SizedBox(height: 4),
               Text(
                 'Indiquez la vitesse réelle de votre connexion (Starlink, fibre…). Tous les profils '
@@ -172,7 +173,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                   ),
                 ),
               const Divider(height: 40),
-              Text('Connexions par appareil', style: t.titleMedium),
+              const SectionTitle('Connexions par appareil'),
               const SizedBox(height: 4),
               Text(
                 'Limite le nombre de connexions simultanées d\'un même appareil. Les logiciels de '

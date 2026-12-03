@@ -7,6 +7,7 @@ import '../util.dart';
 import '../widgets/async_body.dart';
 import '../widgets/desktop.dart';
 import 'voucher_list_screen.dart';
+import '../widgets/ui.dart';
 
 /// Génération d'un lot de tickets.
 class GenerateScreen extends StatelessWidget {
@@ -71,25 +72,10 @@ class _StockBannerState extends State<_StockBanner> {
   @override
   Widget build(BuildContext context) {
     if (_low.isEmpty) return const SizedBox.shrink();
-    return Card(
-      color: const Color(0xFFFFF4D1),
+    return InfoBanner(
+      tone: Tone.warning,
       margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.warning_amber_rounded, color: Color(0xFF8A5A00)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Stock bas : ${_low.map((l) => '${l.profile} (${l.left} restant${l.left > 1 ? 's' : ''})').join(', ')}',
-                style: const TextStyle(color: Color(0xFF4D3300)),
-              ),
-            ),
-          ],
-        ),
-      ),
+      text: 'Stock bas : ${_low.map((l) => '${l.profile} (${l.left} restant${l.left > 1 ? 's' : ''})').join(', ')}',
     );
   }
 }
@@ -189,6 +175,7 @@ class _GenerateFormState extends State<_GenerateForm> {
       _data.text = profile.dataLimit;
     }
     final left = <Widget>[
+          const SectionTitle('Profil'),
           DropdownButtonFormField<String>(
             initialValue: profile?.name,
             decoration: const InputDecoration(labelText: 'Profil', border: OutlineInputBorder()),
@@ -210,7 +197,7 @@ class _GenerateFormState extends State<_GenerateForm> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-          const SizedBox(height: 16),
+          const SectionTitle('Limites du ticket'),
           TextFormField(
             controller: _limit,
             enabled: !_busy,
@@ -267,6 +254,7 @@ class _GenerateFormState extends State<_GenerateForm> {
           const SizedBox(height: 16),
     ];
     final right = <Widget>[
+          const SectionTitle('Quantité et code'),
           TextFormField(
             controller: _count,
             enabled: !_busy,
@@ -305,6 +293,7 @@ class _GenerateFormState extends State<_GenerateForm> {
             max: 10,
             divisions: 6,
             label: '$_length',
+            semanticFormatterCallback: (v) => '${v.round()} caractères',
             onChanged: _busy ? null : (v) => setState(() => _length = v.round()),
           ),
           const SizedBox(height: 8),
@@ -329,7 +318,10 @@ class _GenerateFormState extends State<_GenerateForm> {
           if (_busy) ...[
             LinearProgressIndicator(value: _total == 0 ? null : _done / _total),
             const SizedBox(height: 8),
-            Text('Création : $_done / $_total', textAlign: TextAlign.center),
+            Semantics(
+              liveRegion: true,
+              child: Text('Création : $_done / $_total', textAlign: TextAlign.center),
+            ),
           ] else
             FilledButton.icon(
               onPressed: _generate,

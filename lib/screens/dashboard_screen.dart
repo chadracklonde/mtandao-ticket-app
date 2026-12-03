@@ -13,6 +13,7 @@ import 'profit_screen.dart';
 import 'quick_sale_screen.dart';
 import 'search_screen.dart';
 import 'single_ticket_screen.dart';
+import '../widgets/ui.dart';
 
 class _Dash {
   _Dash({
@@ -109,7 +110,7 @@ class DashboardScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: t.labelLarge),
+                      Semantics(header: true, child: Text(title, style: t.titleSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
                       const SizedBox(height: 8),
                       child,
                     ],
@@ -124,9 +125,17 @@ class DashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(formatMoney(sToday.total, currency), style: t.headlineSmall),
+                Text(formatMoney(sToday.total, currency), style: t.headlineMedium?.copyWith(fontFamily: 'Sora', fontWeight: FontWeight.w800)),
                 Text('${sToday.count} ticket(s) vendu(s)', style: t.bodySmall),
-                const SizedBox(height: 4),
+                if (change != null) ...[
+                  const SizedBox(height: 8),
+                  StatusPill(
+                    label: '${change >= 0 ? '+' : '−'}${change.abs().round()} % par rapport à hier',
+                    tone: change >= 0 ? Tone.success : Tone.danger,
+                    icon: change >= 0 ? Icons.trending_up : Icons.trending_down,
+                  ),
+                ],
+                const SizedBox(height: 8),
                 Text(
                   change == null
                       ? 'Hier : ${formatMoney(sYesterday.total, currency)}'
@@ -149,7 +158,7 @@ class DashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${d.active.length}', style: t.headlineSmall),
+                Text('${d.active.length}', style: t.headlineMedium?.copyWith(fontFamily: 'Sora', fontWeight: FontWeight.w800)),
                 if (d.resource != null)
                   Text(
                     'Routeur : processeur ${d.resource!.cpuLoad} % · '
@@ -165,7 +174,7 @@ class DashboardScreen extends StatelessWidget {
             title: 'À vérifier',
             child: (alerts.isEmpty && missing.isEmpty)
                 ? Row(children: [
-                    Icon(Icons.check_circle_outline, color: Colors.green.shade700),
+                    Icon(Icons.check_circle_outline, color: toneForeground(context, Tone.success)),
                     const SizedBox(width: 8),
                     const Expanded(child: Text('Tout est en ordre.')),
                   ])
@@ -179,7 +188,7 @@ class DashboardScreen extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(children: [
-                              Icon(Icons.warning_amber, color: Colors.orange.shade800),
+                              Icon(Icons.warning_amber, color: toneForeground(context, Tone.warning)),
                               const SizedBox(width: 8),
                               Expanded(child: Text('${alerts.length} comportement(s) suspect(s) en ligne')),
                             ]),
@@ -192,7 +201,7 @@ class DashboardScreen extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Row(children: [
-                              Icon(Icons.help_outline, color: Colors.orange.shade800),
+                              Icon(Icons.help_outline, color: toneForeground(context, Tone.warning)),
                               const SizedBox(width: 8),
                               Expanded(child: Text('${missing.length} ticket(s) utilisé(s) sans vente')),
                             ]),
@@ -216,8 +225,8 @@ class DashboardScreen extends StatelessWidget {
                                 f.critical ? Icons.error : (f.soon ? Icons.warning_amber : Icons.inventory_2_outlined),
                                 size: 18,
                                 color: f.critical
-                                    ? Colors.red.shade700
-                                    : (f.soon ? Colors.orange.shade800 : null),
+                                    ? toneForeground(context, Tone.danger)
+                                    : (f.soon ? toneForeground(context, Tone.warning) : null),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -255,7 +264,7 @@ class DashboardScreen extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 16),
+            const SectionTitle('Actions rapides'),
             Wrap(
               spacing: 12,
               runSpacing: 8,
