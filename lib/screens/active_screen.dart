@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models.dart';
 import '../services/mikhmon_service.dart';
 import '../util.dart';
+import '../theme.dart';
 import '../widgets/async_body.dart';
 
 /// Utilisateurs actuellement connectés.
@@ -48,31 +49,38 @@ class _ActiveScreenState extends State<ActiveScreen> {
         if (users.isEmpty) {
           return const EmptyList('Personne n\'est connecté pour le moment.\nTirez vers le bas pour actualiser.');
         }
-        return ListView.separated(
+        return ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.md),
           itemCount: users.length + 1,
-          separatorBuilder: (_, __) => const Divider(height: 1),
           itemBuilder: (context, i) {
             if (i == 0) {
               return Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text('${users.length} utilisateur(s) connecté(s)',
-                    style: Theme.of(context).textTheme.titleMedium),
+                padding: const EdgeInsets.symmetric(vertical: Space.md),
+                child: Semantics(
+                  header: true,
+                  liveRegion: true,
+                  child: Text('${users.length} utilisateur(s) connecté(s)',
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
               );
             }
             final u = users[i - 1];
-            return ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(u.user),
-              subtitle: Text(
-                '${u.address} · ${u.mac}\n'
-                'Durée ${u.uptime} · ↓ ${formatBytes(u.bytesOut)} ↑ ${formatBytes(u.bytesIn)}',
-              ),
-              isThreeLine: true,
-              trailing: IconButton(
-                tooltip: 'Déconnecter',
-                icon: const Icon(Icons.logout),
-                onPressed: () => _kick(context, u),
+            return Card(
+              margin: const EdgeInsets.only(bottom: Space.sm),
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.person)),
+                title: Text(u.user),
+                subtitle: Text(
+                  '${u.address} · ${u.mac}\n'
+                  'Durée ${u.uptime} · ↓ ${formatBytes(u.bytesOut)} ↑ ${formatBytes(u.bytesIn)}',
+                ),
+                isThreeLine: true,
+                trailing: IconButton(
+                  tooltip: 'Déconnecter ${u.user}',
+                  icon: const Icon(Icons.logout),
+                  onPressed: () => _kick(context, u),
+                ),
               ),
             );
           },
