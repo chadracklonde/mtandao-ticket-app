@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import '../models.dart';
@@ -504,6 +505,61 @@ class MikhmonService {
   Future<void> unblockDevice(String id) =>
       client.run(['/ip/hotspot/ip-binding/remove', '=.id=$id']);
 
+  // ---- Hôtes, liaisons IP et cookies du hotspot -----------------------------
+
+  /// Appareils vus par le hotspot, connectés ou non.
+  Future<List<HotspotHost>> hotspotHosts() async {
+    final rows = await client.run([
+      '/ip/hotspot/host/print',
+      '=.proplist=.id,mac-address,address,to-address,authorized,bypassed,comment,uptime,bytes-in,bytes-out',
+    ]);
+    return rows.map(HotspotHost.fromRow).toList();
+  }
+
+  Future<void> removeHost(String id) => client.run(['/ip/hotspot/host/remove', '=.id=$id']);
+
+  /// Toutes les liaisons IP (normales, sans authentification, bloquées).
+  Future<List<IpBinding>> ipBindings() async {
+    final rows = await client.run([
+      '/ip/hotspot/ip-binding/print',
+      '=.proplist=.id,mac-address,address,type,comment',
+    ]);
+    return rows.map(IpBinding.fromRow).toList();
+  }
+
+  /// Ajoute une liaison IP. [type] : `regular`, `bypassed` ou `blocked`.
+  /// Il faut au moins une adresse MAC ou une adresse IP.
+  Future<void> addIpBinding({String mac = '', String address = '', String type = 'bypassed', String comment = ''}) async {
+    final m = mac.trim().toUpperCase();
+    final a = address.trim();
+    if (m.isEmpty && a.isEmpty) {
+      throw RouterOsException('Indiquez une adresse MAC ou une adresse IP.');
+    }
+    if (m.isNotEmpty && !macPattern.hasMatch(m)) {
+      throw RouterOsException('Adresse MAC invalide. Exemple : AA:BB:CC:11:22:33');
+    }
+    if (!const ['regular', 'bypassed', 'blocked'].contains(type)) {
+      throw RouterOsException('Type de liaison inconnu : $type');
+    }
+    await client.run([
+      '/ip/hotspot/ip-binding/add',
+      if (m.isNotEmpty) '=mac-address=$m',
+      if (a.isNotEmpty) '=address=$a',
+      '=type=$type',
+      if (comment.trim().isNotEmpty) '=comment=${comment.trim()}',
+    ]);
+  }
+
+  Future<void> removeIpBinding(String id) => client.run(['/ip/hotspot/ip-binding/remove', '=.id=$id']);
+
+  /// Cookies de reconnexion automatique.
+  Future<List<HotspotCookie>> hotspotCookies() async {
+    final rows = await client.run(['/ip/hotspot/cookie/print', '=.proplist=.id,user,mac-address,expires-in']);
+    return rows.map(HotspotCookie.fromRow).toList();
+  }
+
+  Future<void> removeCookie(String id) => client.run(['/ip/hotspot/cookie/remove', '=.id=$id']);
+
   // ---- Vitesse et équité entre les clients ---------------------------------
 
   /// Nom de la file qui regroupe tous les clients (enveloppe commune).
@@ -817,6 +873,82 @@ class MikhmonService {
     }
   }
 
+  // ---- Pages du hotspot (login.html, status.html…) ------------------------------
+
+  /// Taille maximale d'une page enregistrée par l'application : le routeur
+  /// (API) n'accepte pas davantage dans le champ `contents` d'un fichier.
+  static const pageMaxBytes = 4000;
+
+  /// Suffixe de la copie de l'original, faite avant la première modification.
+  static const pageBackupSuffix = '.avant-edition';
+
+  /// Pages HTML du dossier du hotspot, triées par nom.
+  Future<List<HotspotPageInfo>> hotspotPages() async {
+    final dir = await hotspotHtmlDir();
+    final rows = await client.run(['/file/print', '=.proplist=name,size']);
+    final out = <HotspotPageInfo>[];
+    for (final r in rows) {
+      final name = r['name'] ?? '';
+      if (!name.startsWith('$dir/') || !name.endsWith('.html')) continue;
+      if (name.substring(dir.length + 1).contains('/')) continue;
+      out.add(HotspotPageInfo(name: name, size: int.tryParse(r['size'] ?? '') ?? 0));
+    }
+    out.sort((a, b) => a.name.compareTo(b.name));
+    return out;
+  }
+
+  /// Lit une page. `readable` est faux si le routeur ne renvoie pas le contenu
+  /// (fichier trop grand) : l'application ne la modifie alors pas.
+  Future<HotspotPage> readHotspotPage(String name) async {
+    _checkPageName(name);
+    final f = await _file(name);
+    if (f == null) throw RouterOsException('La page $name est introuvable sur le routeur.');
+    final contents = f['contents'] ?? '';
+    final size = int.tryParse(f['size'] ?? '') ?? contents.length;
+    final backup = await _file('$name$pageBackupSuffix');
+    return HotspotPage(
+      name: name,
+      contents: contents,
+      size: size,
+      readable: contents.isNotEmpty || size == 0,
+      hasBackup: backup != null,
+    );
+  }
+
+  /// Enregistre une page. L'original est copié une seule fois avant la
+  /// première modification.
+  Future<void> saveHotspotPage(String name, String contents) async {
+    _checkPageName(name);
+    final bytes = utf8.encode(contents).length;
+    if (bytes > pageMaxBytes) {
+      throw RouterOsException(
+          'La page fait $bytes octets ; le routeur n\'en accepte pas plus de $pageMaxBytes par cette voie. '
+          'Raccourcissez-la (images et styles à héberger ailleurs).');
+    }
+    if (contents.trim().isEmpty) throw RouterOsException('La page ne peut pas être vide.');
+    final current = await readHotspotPage(name);
+    if (!current.readable) {
+      throw RouterOsException('Le routeur ne laisse pas lire cette page : elle ne peut pas être modifiée ici.');
+    }
+    if (!current.hasBackup) await _writeFile('$name$pageBackupSuffix', current.contents);
+    await _writeFile(name, contents);
+  }
+
+  /// Remet l'original (copie faite avant la première modification).
+  Future<void> restoreHotspotPage(String name) async {
+    _checkPageName(name);
+    final backup = await _file('$name$pageBackupSuffix');
+    if (backup == null) throw RouterOsException('Aucune copie de l\'original pour cette page.');
+    await _writeFile(name, backup['contents'] ?? '');
+    await client.run(['/file/remove', '=.id=${backup['.id']}']);
+  }
+
+  void _checkPageName(String name) {
+    if (!name.endsWith('.html') || name.contains('..') || name.startsWith('/')) {
+      throw RouterOsException('Nom de page invalide : $name');
+    }
+  }
+
   // ---- Annonce du jour sur la page de connexion ----------------------------------
 
   /// Dossier de la page de connexion du hotspot (`hotspot` par défaut).
@@ -914,6 +1046,31 @@ class MikhmonService {
     final js = await _file('$dir/$announceFileName');
     if (js != null) await client.run(['/file/remove', '=.id=${js['.id']}']);
   }
+}
+
+class HotspotPageInfo {
+  const HotspotPageInfo({required this.name, required this.size});
+
+  /// Chemin sur le routeur, ex. `hotspot/login.html`.
+  final String name;
+  final int size;
+
+  String get fileName => name.substring(name.lastIndexOf('/') + 1);
+}
+
+class HotspotPage {
+  const HotspotPage({
+    required this.name,
+    required this.contents,
+    required this.size,
+    required this.readable,
+    required this.hasBackup,
+  });
+  final String name;
+  final String contents;
+  final int size;
+  final bool readable;
+  final bool hasBackup;
 }
 
 class AnnounceState {
