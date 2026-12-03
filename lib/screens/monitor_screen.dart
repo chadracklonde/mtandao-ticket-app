@@ -309,6 +309,7 @@ class _LeasesScreenState extends State<LeasesScreen> {
                 autocorrect: false,
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.search),
+                  labelText: 'Rechercher',
                   hintText: 'Adresse, nom ou adresse MAC',
                   border: OutlineInputBorder(),
                   isDense: true,

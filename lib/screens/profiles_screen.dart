@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../services/mikhmon_service.dart';
+import '../theme.dart';
 import '../util.dart';
 import '../widgets/async_body.dart';
 import 'profile_form_screen.dart';
@@ -67,15 +68,17 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
         key: ValueKey(_generation),
         load: widget.service.profiles,
         builder: (context, profiles, reload) {
-          if (profiles.isEmpty) return const EmptyList('Aucun profil.');
-          return ListView.separated(
+          if (profiles.isEmpty) return const EmptyList('Aucun profil.\nCréez-en un avec le bouton ci-dessous.');
+          return ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 88),
+            padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 88),
             itemCount: profiles.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
             itemBuilder: (context, i) {
               final p = profiles[i];
-              return ListTile(
+              return Card(
+                margin: const EdgeInsets.only(bottom: Space.sm),
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
                 title: Text(p.name),
                 subtitle: Text([
                   if (p.uptime.isNotEmpty) 'Limite ${p.uptime}',
@@ -87,9 +90,10 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                 ].join(' · ')),
                 onTap: () => _edit(p),
                 trailing: IconButton(
-                  tooltip: 'Supprimer',
-                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Supprimer ${p.name}',
+                  icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
                   onPressed: () => _remove(p),
+                ),
                 ),
               );
             },

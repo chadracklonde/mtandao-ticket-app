@@ -107,7 +107,7 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           TextField(
             autofocus: true, autocorrect: false,
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Code, appareil (MAC), adresse, montant, heure', helperText: 'Ex. « 482913 », « AA:BB:CC », « 500 14h » (500 FC vendus vers 14 h)', border: OutlineInputBorder()),
+            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Rechercher', hintText: 'Code, appareil (MAC), adresse, montant, heure', helperText: 'Ex. « 482913 », « AA:BB:CC », « 500 14h » (500 FC vendus vers 14 h)', border: OutlineInputBorder()),
             onChanged: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 12),

@@ -263,7 +263,10 @@ class _SalesReportViewState extends State<SalesReportView> {
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-      child: SalesBarChart(values: values, labelOf: label),
+      child: Semantics(
+        label: 'Histogramme des ventes : ${summary.count} ticket(s) vendu(s) sur la période',
+        child: SalesBarChart(values: values, labelOf: label),
+      ),
     );
   }
 
