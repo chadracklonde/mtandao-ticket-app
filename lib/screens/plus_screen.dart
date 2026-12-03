@@ -10,6 +10,7 @@ import 'profit_screen.dart';
 import 'quick_sale_screen.dart';
 import 'announcement_screen.dart';
 import 'diagnosis_screen.dart';
+import 'hotspot_access_screen.dart';
 import 'hotspot_setup_screen.dart';
 import 'monitor_screen.dart';
 import 'network_screen.dart';
@@ -78,6 +79,8 @@ class PlusScreen extends StatelessWidget {
           'Surveillance', () => MonitorScreen(service: service)),
       (Icons.devices_outlined, 'Appareils (DHCP)', 'Les appareils connus du routeur', 'Appareils',
           () => LeasesScreen(service: service)),
+      (Icons.link, 'Hôtes, liaisons IP et cookies', 'Appareils du hotspot, accès sans ticket, appareils bloqués',
+          'Hôtes et liaisons IP', () => HotspotAccessScreen(service: service)),
       (Icons.receipt_long_outlined, 'Journal', 'Événements du routeur', 'Journal',
           () => LogScreen(service: service)),
       (Icons.router_outlined, 'Installer un hotspot', 'Équiper un routeur neuf : réseau, hotspot, profils, sécurité',

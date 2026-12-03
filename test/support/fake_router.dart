@@ -49,6 +49,8 @@ class FakeRouter {
     '/ip/dhcp-server/network': <Map<String, String>>[],
     '/ip/firewall/nat': <Map<String, String>>[],
     '/ip/hotspot/profile': <Map<String, String>>[],
+    '/ip/hotspot/host': <Map<String, String>>[],
+    '/ip/hotspot/cookie': <Map<String, String>>[],
     '/ip/hotspot': hotspots,
     '/ip/address': addresses,
     '/ip/service': <Map<String, String>>[],

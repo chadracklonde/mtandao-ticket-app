@@ -531,3 +531,97 @@ String? networkOf(String cidr) {
   final n = ip & mask;
   return '${(n >> 24) & 255}.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}/$prefix';
 }
+
+
+/// Appareil vu par le hotspot (`/ip hotspot host`).
+class HotspotHost {
+  const HotspotHost({
+    required this.id,
+    required this.mac,
+    required this.address,
+    required this.toAddress,
+    required this.status,
+    required this.comment,
+    required this.uptime,
+    required this.bytesIn,
+    required this.bytesOut,
+  });
+  final String id;
+  final String mac;
+  final String address;
+  final String toAddress;
+  final String uptime;
+  final int bytesIn;
+  final int bytesOut;
+  final String comment;
+
+  /// `authorized`, `bypassed`, `hotspot` (non connecté) ou `dynamic`.
+  final String status;
+
+  factory HotspotHost.fromRow(Map<String, String> r) {
+    String flag(String k) => r[k] ?? '';
+    final status = flag('authorized') == 'true'
+        ? 'authorized'
+        : flag('bypassed') == 'true'
+            ? 'bypassed'
+            : 'hotspot';
+    return HotspotHost(
+      id: r['.id'] ?? '',
+      mac: r['mac-address'] ?? '',
+      address: r['address'] ?? '',
+      toAddress: r['to-address'] ?? '',
+      status: status,
+      comment: r['comment'] ?? '',
+      uptime: r['uptime'] ?? '',
+      bytesIn: int.tryParse(r['bytes-in'] ?? '') ?? 0,
+      bytesOut: int.tryParse(r['bytes-out'] ?? '') ?? 0,
+    );
+  }
+}
+
+/// Liaison IP du hotspot (`/ip hotspot ip-binding`).
+class IpBinding {
+  const IpBinding({
+    required this.id,
+    required this.mac,
+    required this.address,
+    required this.type,
+    required this.comment,
+  });
+  final String id;
+  final String mac;
+  final String address;
+
+  /// `regular`, `bypassed` ou `blocked`.
+  final String type;
+  final String comment;
+
+  factory IpBinding.fromRow(Map<String, String> r) => IpBinding(
+        id: r['.id'] ?? '',
+        mac: r['mac-address'] ?? '',
+        address: r['address'] ?? '',
+        type: (r['type'] ?? '').isEmpty ? 'regular' : r['type']!,
+        comment: r['comment'] ?? '',
+      );
+}
+
+/// Cookie de connexion automatique du hotspot (`/ip hotspot cookie`).
+class HotspotCookie {
+  const HotspotCookie({
+    required this.id,
+    required this.user,
+    required this.mac,
+    required this.expiresIn,
+  });
+  final String id;
+  final String user;
+  final String mac;
+  final String expiresIn;
+
+  factory HotspotCookie.fromRow(Map<String, String> r) => HotspotCookie(
+        id: r['.id'] ?? '',
+        user: r['user'] ?? '',
+        mac: r['mac-address'] ?? '',
+        expiresIn: r['expires-in'] ?? '',
+      );
+}

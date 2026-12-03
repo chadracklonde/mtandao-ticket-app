@@ -504,6 +504,61 @@ class MikhmonService {
   Future<void> unblockDevice(String id) =>
       client.run(['/ip/hotspot/ip-binding/remove', '=.id=$id']);
 
+  // ---- Hôtes, liaisons IP et cookies du hotspot -----------------------------
+
+  /// Appareils vus par le hotspot, connectés ou non.
+  Future<List<HotspotHost>> hotspotHosts() async {
+    final rows = await client.run([
+      '/ip/hotspot/host/print',
+      '=.proplist=.id,mac-address,address,to-address,authorized,bypassed,comment,uptime,bytes-in,bytes-out',
+    ]);
+    return rows.map(HotspotHost.fromRow).toList();
+  }
+
+  Future<void> removeHost(String id) => client.run(['/ip/hotspot/host/remove', '=.id=$id']);
+
+  /// Toutes les liaisons IP (normales, sans authentification, bloquées).
+  Future<List<IpBinding>> ipBindings() async {
+    final rows = await client.run([
+      '/ip/hotspot/ip-binding/print',
+      '=.proplist=.id,mac-address,address,type,comment',
+    ]);
+    return rows.map(IpBinding.fromRow).toList();
+  }
+
+  /// Ajoute une liaison IP. [type] : `regular`, `bypassed` ou `blocked`.
+  /// Il faut au moins une adresse MAC ou une adresse IP.
+  Future<void> addIpBinding({String mac = '', String address = '', String type = 'bypassed', String comment = ''}) async {
+    final m = mac.trim().toUpperCase();
+    final a = address.trim();
+    if (m.isEmpty && a.isEmpty) {
+      throw RouterOsException('Indiquez une adresse MAC ou une adresse IP.');
+    }
+    if (m.isNotEmpty && !macPattern.hasMatch(m)) {
+      throw RouterOsException('Adresse MAC invalide. Exemple : AA:BB:CC:11:22:33');
+    }
+    if (!const ['regular', 'bypassed', 'blocked'].contains(type)) {
+      throw RouterOsException('Type de liaison inconnu : $type');
+    }
+    await client.run([
+      '/ip/hotspot/ip-binding/add',
+      if (m.isNotEmpty) '=mac-address=$m',
+      if (a.isNotEmpty) '=address=$a',
+      '=type=$type',
+      if (comment.trim().isNotEmpty) '=comment=${comment.trim()}',
+    ]);
+  }
+
+  Future<void> removeIpBinding(String id) => client.run(['/ip/hotspot/ip-binding/remove', '=.id=$id']);
+
+  /// Cookies de reconnexion automatique.
+  Future<List<HotspotCookie>> hotspotCookies() async {
+    final rows = await client.run(['/ip/hotspot/cookie/print', '=.proplist=.id,user,mac-address,expires-in']);
+    return rows.map(HotspotCookie.fromRow).toList();
+  }
+
+  Future<void> removeCookie(String id) => client.run(['/ip/hotspot/cookie/remove', '=.id=$id']);
+
   // ---- Vitesse et équité entre les clients ---------------------------------
 
   /// Nom de la file qui regroupe tous les clients (enveloppe commune).
