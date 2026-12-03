@@ -175,6 +175,7 @@ class _GenerateFormState extends State<_GenerateForm> {
       _data.text = profile.dataLimit;
     }
     final left = <Widget>[
+          const SectionTitle('Profil'),
           DropdownButtonFormField<String>(
             initialValue: profile?.name,
             decoration: const InputDecoration(labelText: 'Profil', border: OutlineInputBorder()),
@@ -196,7 +197,7 @@ class _GenerateFormState extends State<_GenerateForm> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
-          const SizedBox(height: 16),
+          const SectionTitle('Limites du ticket'),
           TextFormField(
             controller: _limit,
             enabled: !_busy,
@@ -253,6 +254,7 @@ class _GenerateFormState extends State<_GenerateForm> {
           const SizedBox(height: 16),
     ];
     final right = <Widget>[
+          const SectionTitle('Quantité et code'),
           TextFormField(
             controller: _count,
             enabled: !_busy,
@@ -291,6 +293,7 @@ class _GenerateFormState extends State<_GenerateForm> {
             max: 10,
             divisions: 6,
             label: '$_length',
+            semanticFormatterCallback: (v) => '${v.round()} caractères',
             onChanged: _busy ? null : (v) => setState(() => _length = v.round()),
           ),
           const SizedBox(height: 8),
@@ -315,7 +318,10 @@ class _GenerateFormState extends State<_GenerateForm> {
           if (_busy) ...[
             LinearProgressIndicator(value: _total == 0 ? null : _done / _total),
             const SizedBox(height: 8),
-            Text('Création : $_done / $_total', textAlign: TextAlign.center),
+            Semantics(
+              liveRegion: true,
+              child: Text('Création : $_done / $_total', textAlign: TextAlign.center),
+            ),
           ] else
             FilledButton.icon(
               onPressed: _generate,

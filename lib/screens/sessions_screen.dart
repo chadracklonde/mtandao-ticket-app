@@ -7,7 +7,9 @@ import '../services/session_store.dart';
 import '../util.dart';
 import 'home_shell.dart';
 import 'session_form.dart';
+import '../theme.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 /// Liste des routeurs enregistrés (équivalent de la page « Sessions » de Mikhmon).
 class SessionsScreen extends StatefulWidget {
@@ -66,7 +68,24 @@ class _SessionsScreenState extends State<SessionsScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(
+          child: Card(
+            child: Padding(
+              padding: EdgeInsets.all(Space.lg),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(width: Space.md),
+                  Text('Connexion au routeur…'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
     RouterOsClient? client;
     try {
@@ -107,31 +126,31 @@ class _SessionsScreenState extends State<SessionsScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _sessions.isEmpty
-              ? const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'Aucun routeur enregistré.\nAjoutez votre MikroTik avec le bouton ci-dessous.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+              ? const EmptyState(
+                  icon: Icons.router_outlined,
+                  message: 'Aucun routeur enregistré.\nAjoutez votre MikroTik avec le bouton ci-dessous.',
                 )
               : ContentWidth(maxWidth: 760, child: ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 88),
+                  padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 88),
                   itemCount: _sessions.length,
                   itemBuilder: (context, i) {
                     final s = _sessions[i];
-                    return ListTile(
-                      leading: const CircleAvatar(child: Icon(Icons.router)),
-                      title: Text(s.name),
-                      subtitle: Text('${s.host}:${s.port}${s.useSsl ? ' (SSL)' : ''} · ${s.username}'),
-                      onTap: () => _connect(s),
-                      trailing: PopupMenuButton<String>(
-                        onSelected: (v) => v == 'edit' ? _edit(s) : _delete(s),
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'edit', child: Text('Modifier')),
-                          PopupMenuItem(value: 'delete', child: Text('Supprimer')),
-                        ],
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: Space.sm),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        leading: const CircleAvatar(child: Icon(Icons.router)),
+                        title: Text(s.name),
+                        subtitle: Text('${s.host}:${s.port}${s.useSsl ? ' (SSL)' : ''} · ${s.username}'),
+                        onTap: () => _connect(s),
+                        trailing: PopupMenuButton<String>(
+                          tooltip: 'Actions pour ${s.name}',
+                          onSelected: (v) => v == 'edit' ? _edit(s) : _delete(s),
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'edit', child: Text('Modifier')),
+                            PopupMenuItem(value: 'delete', child: Text('Supprimer')),
+                          ],
+                        ),
                       ),
                     );
                   },
