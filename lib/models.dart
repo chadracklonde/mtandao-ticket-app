@@ -80,6 +80,7 @@ class HotspotProfile {
     this.dataLimit = '',
     this.parentQueue = '',
     this.bindDevice = false,
+    this.disableOnExpiry = false,
   });
 
   final String id;
@@ -110,8 +111,12 @@ class HotspotProfile {
   /// partage possible ensuite).
   final bool bindDevice;
 
+  /// Vrai : à l'expiration, le ticket est désactivé (il reste dans la liste
+  /// des utilisateurs). Faux : il est supprimé (comportement par défaut).
+  final bool disableOnExpiry;
+
   static final RegExp _meta = RegExp(
-      r'#mkm:price=(\d*);uptime=([0-9a-z]*)(?:;data=([0-9a-zA-Z.]*))?(?:;bind=(1))?');
+      r'#mkm:price=(\d*);uptime=([0-9a-z]*)(?:;data=([0-9a-zA-Z.]*))?(?:;bind=(1))?(?:;exp=(ntf))?');
 
   factory HotspotProfile.fromRow(Map<String, String> r) {
     final m = _meta.firstMatch(r['on-login'] ?? '');
@@ -125,6 +130,7 @@ class HotspotProfile {
       dataLimit: m?.group(3) ?? '',
       parentQueue: (r['parent-queue'] ?? '') == 'none' ? '' : (r['parent-queue'] ?? ''),
       bindDevice: m?.group(4) == '1',
+      disableOnExpiry: m?.group(5) == 'ntf',
     );
   }
 
@@ -143,9 +149,12 @@ class HotspotProfile {
     assert(safeNamePattern.hasMatch(name));
     assert(uptime.isEmpty || uptimePattern.hasMatch(uptime));
     assert(dataLimit.isEmpty || dataPattern.hasMatch(dataLimit));
+    final expireCmd = disableOnExpiry
+        ? r'/ip hotspot user set [find where name=\"" . $user . "\"] disabled=yes'
+        : r'/ip hotspot user remove [find where name=\"" . $user . "\"]';
     final lines = <String>[
       '#mkm:price=$price;uptime=$uptime${dataLimit.isEmpty ? '' : ';data=$dataLimit'}'
-          '${bindDevice ? ';bind=1' : ''}',
+          '${bindDevice ? ';bind=1' : ''}${disableOnExpiry ? ';exp=ntf' : ''}',
       r':local d [/system clock get date]',
       r':local t [/system clock get time]',
       r':local a [:tostr $address]',
@@ -164,7 +173,7 @@ class HotspotProfile {
       if (bindDevice)
         r':if ([:tostr [/ip hotspot user get [find where name=$user] mac-address]] = "00:00:00:00:00:00") do={/ip hotspot user set [find where name=$user] mac-address=$"mac-address"}',
       r':if ([:len $lu] > 0 and $lu > 00:00:00) do={',
-      r':local ev (":if ([:len [/system script find where name=\"mkm-a-" . $user . "\"]] = 0) do={/system script add name=\"mkm-a-" . $user . "\" source=armed comment=mkm-a} else={/ip hotspot active remove [find where user=\"" . $user . "\"]; /ip hotspot user remove [find where name=\"" . $user . "\"]; /system script remove [find where name=\"mkm-a-" . $user . "\"]; /system scheduler remove [find where name=\"mkm-e-" . $user . "\"]}")',
+      r':local ev (":if ([:len [/system script find where name=\"mkm-a-" . $user . "\"]] = 0) do={/system script add name=\"mkm-a-" . $user . "\" source=armed comment=mkm-a} else={/ip hotspot active remove [find where user=\"" . $user . "\"]; ' + expireCmd + r'; /system script remove [find where name=\"mkm-a-" . $user . "\"]; /system scheduler remove [find where name=\"mkm-e-" . $user . "\"]}")',
       r':local st $t',
       r':do {:set st ([/system clock get time] + 00:00:02)} on-error={}',
       r':do {/system scheduler add name=("mkm-e-" . $user) interval=$lu start-date=$d start-time=$st on-event=$ev comment=mikhmon-exp} '

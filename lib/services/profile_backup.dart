@@ -19,6 +19,7 @@ String profilesToJson(List<HotspotProfile> profiles) {
           'uptime': p.uptime,
           'dataLimit': p.dataLimit,
           'bindDevice': p.bindDevice,
+          'disableOnExpiry': p.disableOnExpiry,
         }
     ],
   });
@@ -48,6 +49,7 @@ List<HotspotProfile> profilesFromJson(String text) {
       uptime: (item['uptime'] as String?) ?? '',
       dataLimit: (item['dataLimit'] as String?) ?? '',
       bindDevice: item['bindDevice'] == true,
+      disableOnExpiry: item['disableOnExpiry'] == true,
     ));
   }
   return out;
