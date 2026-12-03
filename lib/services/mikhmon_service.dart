@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import '../models.dart';
@@ -872,6 +873,82 @@ class MikhmonService {
     }
   }
 
+  // ---- Pages du hotspot (login.html, status.html…) ------------------------------
+
+  /// Taille maximale d'une page enregistrée par l'application : le routeur
+  /// (API) n'accepte pas davantage dans le champ `contents` d'un fichier.
+  static const pageMaxBytes = 4000;
+
+  /// Suffixe de la copie de l'original, faite avant la première modification.
+  static const pageBackupSuffix = '.avant-edition';
+
+  /// Pages HTML du dossier du hotspot, triées par nom.
+  Future<List<HotspotPageInfo>> hotspotPages() async {
+    final dir = await hotspotHtmlDir();
+    final rows = await client.run(['/file/print', '=.proplist=name,size']);
+    final out = <HotspotPageInfo>[];
+    for (final r in rows) {
+      final name = r['name'] ?? '';
+      if (!name.startsWith('$dir/') || !name.endsWith('.html')) continue;
+      if (name.substring(dir.length + 1).contains('/')) continue;
+      out.add(HotspotPageInfo(name: name, size: int.tryParse(r['size'] ?? '') ?? 0));
+    }
+    out.sort((a, b) => a.name.compareTo(b.name));
+    return out;
+  }
+
+  /// Lit une page. `readable` est faux si le routeur ne renvoie pas le contenu
+  /// (fichier trop grand) : l'application ne la modifie alors pas.
+  Future<HotspotPage> readHotspotPage(String name) async {
+    _checkPageName(name);
+    final f = await _file(name);
+    if (f == null) throw RouterOsException('La page $name est introuvable sur le routeur.');
+    final contents = f['contents'] ?? '';
+    final size = int.tryParse(f['size'] ?? '') ?? contents.length;
+    final backup = await _file('$name$pageBackupSuffix');
+    return HotspotPage(
+      name: name,
+      contents: contents,
+      size: size,
+      readable: contents.isNotEmpty || size == 0,
+      hasBackup: backup != null,
+    );
+  }
+
+  /// Enregistre une page. L'original est copié une seule fois avant la
+  /// première modification.
+  Future<void> saveHotspotPage(String name, String contents) async {
+    _checkPageName(name);
+    final bytes = utf8.encode(contents).length;
+    if (bytes > pageMaxBytes) {
+      throw RouterOsException(
+          'La page fait $bytes octets ; le routeur n\'en accepte pas plus de $pageMaxBytes par cette voie. '
+          'Raccourcissez-la (images et styles à héberger ailleurs).');
+    }
+    if (contents.trim().isEmpty) throw RouterOsException('La page ne peut pas être vide.');
+    final current = await readHotspotPage(name);
+    if (!current.readable) {
+      throw RouterOsException('Le routeur ne laisse pas lire cette page : elle ne peut pas être modifiée ici.');
+    }
+    if (!current.hasBackup) await _writeFile('$name$pageBackupSuffix', current.contents);
+    await _writeFile(name, contents);
+  }
+
+  /// Remet l'original (copie faite avant la première modification).
+  Future<void> restoreHotspotPage(String name) async {
+    _checkPageName(name);
+    final backup = await _file('$name$pageBackupSuffix');
+    if (backup == null) throw RouterOsException('Aucune copie de l\'original pour cette page.');
+    await _writeFile(name, backup['contents'] ?? '');
+    await client.run(['/file/remove', '=.id=${backup['.id']}']);
+  }
+
+  void _checkPageName(String name) {
+    if (!name.endsWith('.html') || name.contains('..') || name.startsWith('/')) {
+      throw RouterOsException('Nom de page invalide : $name');
+    }
+  }
+
   // ---- Annonce du jour sur la page de connexion ----------------------------------
 
   /// Dossier de la page de connexion du hotspot (`hotspot` par défaut).
@@ -969,6 +1046,31 @@ class MikhmonService {
     final js = await _file('$dir/$announceFileName');
     if (js != null) await client.run(['/file/remove', '=.id=${js['.id']}']);
   }
+}
+
+class HotspotPageInfo {
+  const HotspotPageInfo({required this.name, required this.size});
+
+  /// Chemin sur le routeur, ex. `hotspot/login.html`.
+  final String name;
+  final int size;
+
+  String get fileName => name.substring(name.lastIndexOf('/') + 1);
+}
+
+class HotspotPage {
+  const HotspotPage({
+    required this.name,
+    required this.contents,
+    required this.size,
+    required this.readable,
+    required this.hasBackup,
+  });
+  final String name;
+  final String contents;
+  final int size;
+  final bool readable;
+  final bool hasBackup;
 }
 
 class AnnounceState {
