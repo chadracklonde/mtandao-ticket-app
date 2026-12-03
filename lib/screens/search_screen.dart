@@ -112,7 +112,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           const SizedBox(height: 12),
           if (_query.trim().isEmpty) Text('${d.users.length} ticket(s) sur le routeur, ${d.active.length} connecté(s).', style: t.bodySmall)
-          else if (r.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Aucun résultat.'))),
+          else if (r.isEmpty) const Padding(padding: EdgeInsets.all(24), child: EmptyState(message: 'Aucun résultat.', icon: Icons.search_off)),
           for (final h in r.tickets) ...[_ticketCard(context, h, reload), const SizedBox(height: 8)],
           if (r.devices.isNotEmpty) ...[
             const SizedBox(height: 8), Text('Appareils', style: t.titleMedium),

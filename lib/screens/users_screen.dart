@@ -122,7 +122,7 @@ class _UsersScreenState extends State<UsersScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: Text('${shown.length} sur ${users.length} utilisateur(s)', style: Theme.of(context).textTheme.bodySmall),
               ),
-              if (shown.isEmpty) const Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Aucun utilisateur ne correspond.'))),
+              if (shown.isEmpty) const Padding(padding: EdgeInsets.all(32), child: EmptyState(message: 'Aucun utilisateur ne correspond.', icon: Icons.person_search_outlined)),
               for (final u in shown)
                 ListTile(
                   title: Text(u.name, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold)),

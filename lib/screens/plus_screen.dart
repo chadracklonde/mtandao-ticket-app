@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../services/mikhmon_service.dart';
+import '../theme.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 import 'abuse_screen.dart';
 import 'backup_screen.dart';
 import 'cash_screen.dart';
@@ -42,7 +44,7 @@ class PlusScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget tile(IconData icon, String title, String subtitle, String screenTitle, Widget Function() body) =>
         ListTile(
-          leading: Icon(icon),
+          leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
           title: Text(title),
           subtitle: Text(subtitle),
           trailing: const Icon(Icons.chevron_right),
@@ -94,55 +96,76 @@ class PlusScreen extends StatelessWidget {
           () => SecurityScreen(session: session)),
     ];
 
+    // Regroupement par thème (indices dans `items`), pour s'y retrouver vite.
+    const groups = <(String, List<int>)>[
+      ('Ventes et caisse', [3, 1, 0, 5, 6]),
+      ('Clients et tickets', [9, 2, 7, 8, 10]),
+      ('Réseau et surveillance', [12, 11, 13, 14, 15, 17]),
+      ('Page de connexion', [4, 16]),
+      ('Routeur et sécurité', [18, 19, 20]),
+    ];
+
     if (isDesktopPlatform) {
-      // Ordinateur : cartes en grille.
+      // Ordinateur : cartes en grille, par thème.
       return SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Wrap(
-          spacing: 16,
-          runSpacing: 16,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final it in items)
-              SizedBox(
-                width: 340,
-                child: Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => _open(context, it.$4, it.$5()),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          Icon(it.$1, size: 32),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+            for (final g in groups) ...[
+              SectionTitle(g.$1),
+              Wrap(
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  for (final i in g.$2)
+                    SizedBox(
+                      width: 340,
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => _open(context, items[i].$4, items[i].$5()),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
                               children: [
-                                Text(it.$2, style: Theme.of(context).textTheme.titleMedium),
-                                const SizedBox(height: 4),
-                                Text(it.$3, style: Theme.of(context).textTheme.bodySmall),
+                                Icon(items[i].$1, size: 32, color: Theme.of(context).colorScheme.primary),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(items[i].$2, style: Theme.of(context).textTheme.titleMedium),
+                                      const SizedBox(height: 4),
+                                      Text(items[i].$3, style: Theme.of(context).textTheme.bodySmall),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                ],
               ),
+            ],
           ],
         ),
       );
     }
 
-    // Téléphone : liste (inchangée).
+    // Téléphone : liste par thème.
     return ListView(
+      padding: const EdgeInsets.only(bottom: Space.lg),
       children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i == 8 || i == 12 || i == 16) const Divider(),
-          tile(items[i].$1, items[i].$2, items[i].$3, items[i].$4, items[i].$5),
+        for (final g in groups) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            child: SectionTitle(g.$1),
+          ),
+          for (final i in g.$2) tile(items[i].$1, items[i].$2, items[i].$3, items[i].$4, items[i].$5),
         ],
       ],
     );

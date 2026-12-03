@@ -156,11 +156,11 @@ class _CashScreenState extends State<CashScreen> {
               Text('Tickets à vérifier', style: t.titleMedium),
               const SizedBox(height: 4),
               if (missing.isEmpty)
-                const Card(
+                Card(
                   child: ListTile(
-                    leading: Icon(Icons.check_circle_outline, color: Colors.green),
-                    title: Text('Tout concorde'),
-                    subtitle: Text('Chaque ticket utilisé a une vente enregistrée.'),
+                    leading: Icon(Icons.check_circle_outline, color: toneForeground(context, Tone.success)),
+                    title: const Text('Tout concorde'),
+                    subtitle: const Text('Chaque ticket utilisé a une vente enregistrée.'),
                   ),
                 )
               else ...[

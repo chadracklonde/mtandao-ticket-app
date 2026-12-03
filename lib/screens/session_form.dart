@@ -190,6 +190,7 @@ class _SessionFormState extends State<SessionForm> {
                 labelText: 'Mot de passe',
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
+                  tooltip: _showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe',
                   icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
                   onPressed: () => setState(() => _showPassword = !_showPassword),
                 ),

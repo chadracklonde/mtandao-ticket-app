@@ -257,7 +257,7 @@ class _LogScreenState extends State<LogScreen> {
               ),
             ),
             if (shown.isEmpty)
-              const Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Aucune ligne.'))),
+              const Padding(padding: EdgeInsets.all(32), child: EmptyState(message: 'Aucune ligne.', icon: Icons.list_alt_outlined)),
             for (final e in shown)
               ListTile(
                 dense: true,

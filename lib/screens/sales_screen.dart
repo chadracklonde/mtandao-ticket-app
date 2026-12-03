@@ -360,7 +360,7 @@ class _SalesReportViewState extends State<SalesReportView> {
         if (summary.count == 0)
           const Padding(
             padding: EdgeInsets.all(32),
-            child: Center(child: Text('Aucune vente sur cette période.', textAlign: TextAlign.center)),
+            child: EmptyState(message: 'Aucune vente sur cette période.', icon: Icons.receipt_long_outlined),
           ),
         if (summary.byProfile.length > 1) ...[
           const Padding(

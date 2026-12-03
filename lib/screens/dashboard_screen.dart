@@ -110,7 +110,7 @@ class DashboardScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: t.labelLarge),
+                      Semantics(header: true, child: Text(title, style: t.titleSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant))),
                       const SizedBox(height: 8),
                       child,
                     ],
@@ -125,9 +125,17 @@ class DashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(formatMoney(sToday.total, currency), style: t.headlineSmall),
+                Text(formatMoney(sToday.total, currency), style: t.headlineMedium?.copyWith(fontFamily: 'Sora', fontWeight: FontWeight.w800)),
                 Text('${sToday.count} ticket(s) vendu(s)', style: t.bodySmall),
-                const SizedBox(height: 4),
+                if (change != null) ...[
+                  const SizedBox(height: 8),
+                  StatusPill(
+                    label: '${change >= 0 ? '+' : '−'}${change.abs().round()} % par rapport à hier',
+                    tone: change >= 0 ? Tone.success : Tone.danger,
+                    icon: change >= 0 ? Icons.trending_up : Icons.trending_down,
+                  ),
+                ],
+                const SizedBox(height: 8),
                 Text(
                   change == null
                       ? 'Hier : ${formatMoney(sYesterday.total, currency)}'
@@ -150,7 +158,7 @@ class DashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${d.active.length}', style: t.headlineSmall),
+                Text('${d.active.length}', style: t.headlineMedium?.copyWith(fontFamily: 'Sora', fontWeight: FontWeight.w800)),
                 if (d.resource != null)
                   Text(
                     'Routeur : processeur ${d.resource!.cpuLoad} % · '
@@ -256,7 +264,7 @@ class DashboardScreen extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 16),
+            const SectionTitle('Actions rapides'),
             Wrap(
               spacing: 12,
               runSpacing: 8,
