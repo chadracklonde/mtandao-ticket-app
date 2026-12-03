@@ -34,7 +34,10 @@ Méthode de travail depuis le 3 novembre 2026 : chaque lot est écrit, compilé 
 | L18 | Sauvegarde : profils (fichier JSON) et sauvegarde du routeur (.backup + .rsc) | Fait (faux routeur) |
 | L19 | Verrouillage par code, vérification du certificat SSL, alerte de stock bas | Fait |
 | L20 | Compilation Android, Windows et macOS | En cours |
+| L21 | Parité avec Mikhmon : hôtes du hotspot, liaisons IP (normales, sans authentification, bloquées) et cookies ; pages du hotspot (`login.html`, `status.html`…) modifiables avec copie de l'original | Fait (faux routeur) ; à essayer sur un vrai routeur |
 
 Limite de temps (démarre à la première connexion), limite de données, vitesse du profil, export des ventes en PDF et Excel, versions Windows et macOS : faits (voir le journal des versions).
 
-Non faits, décidés : langues (français seulement), rôle vendeur et mode vente, impression Bluetooth directe sur imprimante thermique (par le système d'impression uniquement), alertes poussées hors de l'application, empreinte digitale. VPN intégré : V3. Version iPhone et Play Store : plus tard.
+Écarts restants avec Mikhmon : pages du hotspot de plus de 4 000 octets (il faudrait FTP ou SFTP), téléversement d'images, réglages globaux de session (nom du hotspot, devise d'affichage, interface de trafic, rechargement automatique), éditeur libre du gabarit HTML du ticket.
+
+Non faits, décidés : mode d'expiration « désactiver » à la place de « supprimer » (le ticket expiré est toujours supprimé, pour garder le routeur propre), langues (français seulement), rôle vendeur et mode vente, impression Bluetooth directe sur imprimante thermique (par le système d'impression uniquement), alertes poussées hors de l'application, empreinte digitale. VPN intégré : V3. Version iPhone et Play Store : plus tard.

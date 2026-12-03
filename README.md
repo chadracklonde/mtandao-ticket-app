@@ -1,24 +1,48 @@
 # Mtandao Ticket
 
-Application Android qui fonctionne comme Mikhmon : elle pilote le hotspot MikroTik d'une wifi zone
-depuis un téléphone, sans serveur PHP ni WinBox. Elle parle directement à l'API RouterOS
-(port 8728, ou 8729 en SSL).
+Application qui fonctionne comme Mikhmon : elle pilote le hotspot MikroTik d'une wifi zone
+depuis un téléphone Android (ou un ordinateur Windows ou macOS), sans serveur PHP ni WinBox. Elle parle
+directement à l'API RouterOS (port 8728, ou 8729 en SSL).
 
-**État du projet : en essai réel, compléments en cours (voir le plan de construction).** Le [cahier des charges](docs/cahier-des-charges.md) est validé
-(3 novembre 2026). Le code ci-dessous est un prototype **jamais compilé ni testé sur un vrai routeur**.
+**État du projet : en essai réel, compléments en cours** (voir le [plan de construction](docs/plan-de-construction.md)).
+Le [cahier des charges](docs/cahier-des-charges.md) est validé (3 novembre 2026). Un premier essai sur un vrai
+routeur a réussi le 3 novembre 2026 ; les scripts du routeur (ventes, expiration) et plusieurs compléments récents
+restent à valider sur un vrai routeur (voir « Ce qui reste à valider »).
 
-## Fonctions de la V1
+## Fonctions
 
-- **Routeurs** : plusieurs connexions enregistrées (mot de passe dans le stockage sécurisé Android).
-- **Profils** : débit, appareils simultanés, prix en FC, durée de connexion.
-- **Générer** des tickets (1 à 500) : préfixe, longueur, chiffres/lettres, code unique ou utilisateur + mot de passe.
-- **PDF** : tickets A4 (3 colonnes) avec QR code, partage ou impression.
-- **Lots** : retrouver, réimprimer ou supprimer les tickets non utilisés.
-- **Actifs** : utilisateurs connectés, déconnexion d'un client.
-- **Ventes** : rapport par mois et par jour, total encaissé.
+**Tickets et ventes**
+- **Routeurs** : plusieurs connexions enregistrées (mot de passe dans le stockage sécurisé), test de connexion, vérification du certificat SSL.
+- **Profils** : débit, appareils simultanés, prix en FC, limite de temps (dès la première connexion), limite de données, validité en jours, lien à l'appareil.
+- **Générer** des tickets (1 à 500) : préfixe, longueur, chiffres/lettres, code unique ou utilisateur + mot de passe ; ticket sur mesure et vente rapide (WhatsApp, SMS).
+- **PDF** : A4 en 2, 3 ou 4 colonnes ou rouleau 58/80 mm, logo, titre, QR facultatif, aperçu, partage et impression.
+- **Lots** et **utilisateurs** : retrouver, réimprimer, supprimer, prolonger, désactiver, remettre à zéro ; recherche d'un ticket.
+- **Ventes** : par jour, mois ou période, histogramme, comparaison, annulation, export PDF et Excel ; clôture de caisse et bénéfice net.
+- À l'expiration, le ticket est **supprimé** du routeur (choix voulu, pour garder le routeur propre).
 
-Pas encore faits (prévus par le cahier des charges) : expiration en jours calendaires (F19) et rapport
-sur une période choisie (F16/F17).
+**Réseau et supervision**
+- **Actifs**, déconnexion, « qui consomme le plus » (ralentir ou bloquer), bande passante partagée et par ticket, limite de connexions par appareil.
+- **Abus** : tickets partagés, gros consommateurs, appareils bloqués.
+- **Hôtes, liaisons IP et cookies** du hotspot : voir les appareils, ajouter une liaison sans authentification ou bloquée, supprimer.
+- **Pages du hotspot** : modifier `login.html`, `status.html`… avec copie automatique de l'original (petites pages : 4 000 octets au plus) ; **annonce du jour** en haut de la page de connexion.
+- **Surveillance** : processeur, mémoire, trafic en direct, journal, appareils DHCP.
+- **Installateur de hotspot** pour équiper un routeur neuf, avec annulation.
+
+**Sécurité et confort**
+- Verrouillage par code et biométrie, alerte de stock bas, notification permanente et widget Android.
+- Sauvegarde des profils (JSON) et du routeur (`.backup` + `.rsc`), sauvegarde automatique planifiée.
+
+**Cloud (en cours)** : connexion Supabase et choix du site, mode local toujours disponible,
+[file de synchronisation hors ligne](docs/synchronisation-hors-ligne.md) écrite mais pas encore branchée aux ventes et tickets.
+
+Non prévus : langues autres que le français, rôle vendeur, impression Bluetooth directe sur imprimante thermique,
+alertes poussées hors de l'application. VPN intégré : V3.
+
+## Ce qui reste à valider
+
+Le faux routeur des tests ne fait pas tourner les scripts RouterOS. À essayer sur un vrai routeur : l'expiration
+en jours calendaires (test T9), le QR scanné, l'impression sur rouleau, et les écrans récents (hôtes, liaisons IP,
+cookies, pages du hotspot, bande passante par ticket).
 
 ## Accès
 
@@ -91,13 +115,14 @@ lib/routeros/api_client.dart     protocole API (encodage, lecture, login, reconn
 lib/services/mikhmon_service.dart  profils, tickets, actifs, ventes
 lib/services/voucher_pdf.dart    PDF des tickets
 lib/screens/                     écrans
-test/                            tests du codec, des ventes et des profils
+test/                            tests (faux routeur dans test/support/fake_router.dart)
 ```
 
-## APK de test
+## Versions de test
 
-Dernier APK de test : https://github.com/chadracklonde/mtandao-ticket-app/releases/tag/test-14
-(construit par GitHub Actions quand le message d'un commit contient `[apk]`).
+Les versions de test sont publiées sur la page des releases :
+https://github.com/chadracklonde/mtandao-ticket-app/releases
+GitHub Actions les construit quand le message d'un commit contient `[apk]` (Android) ou `[desktop]` (Windows et macOS).
 
 
 ## Synchronisation hors ligne
