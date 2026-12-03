@@ -83,7 +83,6 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                   if (p.price > 0) formatMoney(p.price, currency),
                   if (p.speedLabel.isNotEmpty) 'Débit ${p.speedLabel}',
                   if (p.bindDevice) 'lié à l\'appareil',
-                  if (p.disableOnExpiry) 'désactivé à l\'expiration',
                   '${p.sharedUsers} appareil(s)',
                 ].join(' · ')),
                 onTap: () => _edit(p),

@@ -106,22 +106,6 @@ void main() {
     });
   });
 
-  group('profil : mode d\'expiration', () {
-    test('supprime par défaut, désactive sur demande, et le choix est relu', () {
-      const remove = HotspotProfile(name: '24H', price: 500, uptime: '1d');
-      const disable = HotspotProfile(name: '24H', price: 500, uptime: '1d', disableOnExpiry: true);
-      expect(remove.buildOnLogin(), contains('/ip hotspot user remove [find where name='));
-      expect(remove.buildOnLogin(), isNot(contains('disabled=yes')));
-      expect(disable.buildOnLogin(), contains('disabled=yes'));
-      expect(disable.buildOnLogin(), isNot(contains('/ip hotspot user remove')));
-      expect(disable.buildOnLogin(), startsWith('#mkm:price=500;uptime=1d;exp=ntf'));
-      final back = HotspotProfile.fromRow({'name': '24H', 'on-login': disable.buildOnLogin()});
-      expect(back.disableOnExpiry, isTrue);
-      expect(back.price, 500);
-      expect(HotspotProfile.fromRow({'name': 'x', 'on-login': remove.buildOnLogin()}).disableOnExpiry, isFalse);
-    });
-  });
-
   group('routeur simulé : bande passante et connexions', () {
     late FakeRouter router;
     late RouterOsClient client;

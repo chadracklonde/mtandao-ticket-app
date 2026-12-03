@@ -34,7 +34,6 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
   late final TextEditingController _minRate;
   late bool _burst;
   late bool _bind;
-  late bool _disableOnExpiry;
   bool _busy = false;
 
   @override
@@ -47,7 +46,6 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
     _minRate = TextEditingController(text: parts.minimum);
     _burst = parts.burst;
     _bind = p?.bindDevice ?? false;
-    _disableOnExpiry = p?.disableOnExpiry ?? false;
     _shared = TextEditingController(text: '${p?.sharedUsers ?? 1}');
     _price = TextEditingController(text: p == null || p.price == 0 ? '' : '${p.price}');
     _uptime = TextEditingController(text: p?.uptime ?? '');
@@ -76,7 +74,6 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
         rateLimit: buildRateLimit(RateParts(base: _rate.text, burst: _burst, minimum: _minRate.text)),
         parentQueue: widget.profile?.parentQueue ?? '',
         bindDevice: _bind,
-        disableOnExpiry: _disableOnExpiry,
         dataLimit: _data.text.trim().toUpperCase(),
         sharedUsers: int.parse(_shared.text.trim()),
         price: int.tryParse(_price.text.trim()) ?? 0,
@@ -227,14 +224,6 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                   'connecté en premier : impossible de le partager.'),
               value: _bind,
               onChanged: _busy ? null : (v) => setState(() => _bind = v),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Désactiver à l\'expiration (au lieu de supprimer)'),
-              subtitle: const Text('Le ticket expiré reste dans la liste des utilisateurs, '
-                  'désactivé. Sinon il est supprimé.'),
-              value: _disableOnExpiry,
-              onChanged: _busy ? null : (v) => setState(() => _disableOnExpiry = v),
             ),
             const SizedBox(height: 16),
             TextFormField(
