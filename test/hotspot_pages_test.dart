@@ -46,12 +46,13 @@ void main() {
       page = await service.readHotspotPage('hotspot/login.html');
       expect(page.contents, contains('Salut'));
       expect(page.hasBackup, isTrue);
-      final backup = await service.readHotspotPage('hotspot/login.html.avant-edition');
-      expect(backup.contents, contains('Bienvenue'));
+      String backupText() => router.tables['/file']!
+          .singleWhere((f) => f['name'] == 'hotspot/login.html.avant-edition')['contents']!;
+      expect(backupText(), contains('Bienvenue'));
 
       // Une seconde modification ne remplace pas la copie de l'original.
       await service.saveHotspotPage('hotspot/login.html', '<html><body>Re-salut</body></html>');
-      expect((await service.readHotspotPage('hotspot/login.html.avant-edition')).contents, contains('Bienvenue'));
+      expect(backupText(), contains('Bienvenue'));
 
       await expectLater(service.saveHotspotPage('hotspot/login.html', ' '), throwsA(isA<RouterOsException>()));
       await expectLater(
