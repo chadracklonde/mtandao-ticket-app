@@ -348,7 +348,7 @@ class _HotspotSetupScreenState extends State<HotspotSetupScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('Profils à créer', style: t.titleMedium),
+                const SectionTitle('Profils à créer'),
                 for (final p in _profiles)
                   Row(
                     children: [
@@ -383,7 +383,7 @@ class _HotspotSetupScreenState extends State<HotspotSetupScreen> {
                     ],
                   ),
                 const SizedBox(height: 20),
-                Text('Sécurité', style: t.titleMedium),
+                const SectionTitle('Sécurité'),
                 const SizedBox(height: 4),
                 Text(
                   'Sur la configuration d\'usine, le compte administrateur n\'a pas de mot de passe et '

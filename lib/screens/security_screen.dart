@@ -7,6 +7,7 @@ import '../services/live_notification.dart';
 import '../services/stock_alert.dart';
 import '../util.dart';
 import '../widgets/desktop.dart';
+import '../widgets/ui.dart';
 
 /// Code de verrouillage de l'application et seuil d'alerte de stock.
 class SecurityScreen extends StatefulWidget {
@@ -164,7 +165,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return ContentWidth(maxWidth: 760, child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Verrouillage', style: t.titleMedium),
+        const SectionTitle('Verrouillage'),
         const SizedBox(height: 4),
         Text(
           'Demande un code à l\'ouverture de l\'application et quand elle est restée '
@@ -194,7 +195,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
             onChanged: _toggleBio,
           ),
         const SizedBox(height: 24),
-        Text('Alerte de stock', style: t.titleMedium),
+        const SectionTitle('Alerte de stock'),
         const SizedBox(height: 4),
         Text(
           'Un avertissement s\'affiche dans « Générer » quand il reste moins de tickets neufs '
@@ -220,7 +221,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         ),
         if (widget.session != null && LiveNotification.supported) ...[
           const SizedBox(height: 24),
-          Text('Notification permanente', style: t.titleMedium),
+          const SectionTitle('Notification permanente'),
           const SizedBox(height: 4),
           Text(
             'Garde dans la barre de notifications les ventes du jour, le nombre d\'appareils connectés '

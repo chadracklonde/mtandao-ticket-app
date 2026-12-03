@@ -112,7 +112,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
           LinearProgressIndicator(value: r.memoryRatio.clamp(0.0, 1.0)),
         ],
         const SizedBox(height: 24),
-        Text('Trafic en direct', style: t.titleMedium),
+        const SectionTitle('Trafic en direct'),
         const SizedBox(height: 8),
         if (_interfaces.isNotEmpty)
           DropdownButtonFormField<String>(
